@@ -1,34 +1,108 @@
-// ============================================================================
-// COMPONENTE: TransactionCard  (UMA linha da lista de transações)
-// ============================================================================
+import {
+  Text,
+  TouchableOpacity,
+  View,
+  StyleSheet,
+} from 'react-native';
 
-import { Text, TouchableOpacity, View, StyleSheet } from 'react-native';
+import { Ionicons } from '@expo/vector-icons';
 import { formatCurrency, formatDate } from '../utils/format';
 
-// Props: "item" = o objeto da transação (descricao, valor, tipo, data...)
-//        "onPress" = o que fazer ao tocar no cartão.
 export default function TransactionCard({ item, onPress }) {
-  // true se for receita (usado para escolher cor e sinal).
-  const income=item.tipo==='receita';
-  return <TouchableOpacity style={styles.card} onPress={onPress}>
-    <View style={styles.info}>
-      <Text style={styles.desc}>{item.descricao}</Text>
-      <Text style={styles.meta}>
-        {/* item.categorias?.nome: o Supabase devolve a categoria "aninhada" dentro do item
-            (por causa do select('*, categorias(nome)')). O "?." evita erro se for null.
-            "|| 'Sem categoria'" = texto alternativo caso não exista categoria. */}
-        {item.categorias?.nome || 'Sem categoria'} • {formatDate(item.data)}
-      </Text>
-    </View>
-    {/* Receita: verde com "+"; Despesa: vermelho com "-" */}
-    <Text style={[styles.value,{color:income?'#2ed573':'#ff4757'}]}>
-      {income?'+':'-'} {formatCurrency(item.valor)}
-    </Text>
-  </TouchableOpacity>;
+  const income = item.tipo === 'receita';
+  const color = income ? '#16845D' : '#D65B5B';
+
+  return (
+    <TouchableOpacity
+      activeOpacity={0.75}
+      style={styles.card}
+      onPress={onPress}
+    >
+      <View style={[
+        styles.icon,
+        { backgroundColor: income ? '#E7F5EE' : '#FCEEEE' }
+      ]}>
+        <Ionicons
+          name={income ? 'arrow-down-outline' : 'arrow-up-outline'}
+          size={20}
+          color={color}
+        />
+      </View>
+
+      <View style={styles.info}>
+        <Text style={styles.description} numberOfLines={1}>
+          {item.descricao}
+        </Text>
+
+        <Text style={styles.category}>
+          {item.categorias?.nome || 'Sem categoria'}
+          {'  ·  '}
+          {formatDate(item.data)}
+        </Text>
+      </View>
+
+      <View style={styles.right}>
+        <Text style={[styles.value, { color }]}>
+          {income ? '+' : '−'} {formatCurrency(item.valor)}
+        </Text>
+        <Text style={styles.type}>
+          {income ? 'Receita' : 'Despesa'}
+        </Text>
+      </View>
+    </TouchableOpacity>
+  );
 }
-const styles=StyleSheet.create({
-  // Cartão em linha: informações à esquerda e valor à direita.
-  card:{backgroundColor:'#fff',borderRadius:12,padding:16,marginBottom:8,flexDirection:'row',justifyContent:'space-between',alignItems:'center'},
-  // flex:1 deixa a parte da descrição ocupar o espaço que sobra
-  info:{flex:1,marginRight:10},desc:{fontSize:16,fontWeight:'700'},meta:{color:'#7f8c8d',fontSize:12,marginTop:4},value:{fontWeight:'800'}
+
+const styles = StyleSheet.create({
+  card: {
+    backgroundColor: '#FFFFFF',
+    borderRadius: 17,
+    padding: 14,
+    marginBottom: 10,
+    flexDirection: 'row',
+    alignItems: 'center',
+    borderWidth: 1,
+    borderColor: '#E8EEEA',
+  },
+
+  icon: {
+    width: 43,
+    height: 43,
+    borderRadius: 14,
+    justifyContent: 'center',
+    alignItems: 'center',
+    marginRight: 12,
+  },
+
+  info: {
+    flex: 1,
+    marginRight: 8,
+  },
+
+  description: {
+    fontSize: 13,
+    fontWeight: '800',
+    color: '#172B25',
+  },
+
+  category: {
+    color: '#82918B',
+    fontSize: 10,
+    marginTop: 5,
+  },
+
+  right: {
+    alignItems: 'flex-end',
+  },
+
+  value: {
+    fontSize: 12,
+    fontWeight: '900',
+  },
+
+  type: {
+    color: '#82918B',
+    fontSize: 10,
+    marginTop: 4,
+  },
 });
